@@ -1,0 +1,1507 @@
+{
+  "info": {
+    "name": "Company Management API - Routing Challenge",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order against a local development database. Creates and cleans its own records."
+  },
+  "variable": [
+    {
+      "key": "BaseUrl",
+      "value": "http://localhost:5182"
+    },
+    {
+      "key": "RunId",
+      "value": ""
+    },
+    {
+      "key": "DepartmentId",
+      "value": ""
+    },
+    {
+      "key": "OtherDepartmentId",
+      "value": ""
+    },
+    {
+      "key": "EmployeeId",
+      "value": ""
+    },
+    {
+      "key": "SecondEmployeeId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List departments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/departments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Engineering {{RunId}}\", \"description\": \"Routing challenge test\", \"location\": \"Cairo\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"RunId\", Date.now().toString()+\"-\"+Math.floor(Math.random()*100000));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"DepartmentId\", pm.response.json().id);",
+              "pm.test(\"Response contract\", function () { const x=pm.response.json(); pm.expect(x.employees).to.be.an(\"array\"); pm.expect(x.createdAt).to.be.a(\"string\"); pm.expect(pm.response.headers.has(\"Location\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create second department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/departments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"HR {{RunId}}\", \"description\": \"Routing challenge test\", \"location\": \"Cairo\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"OtherDepartmentId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get department by integer ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"DepartmentId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update department",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Engineering {{RunId}}\", \"description\": \"Routing challenge test\", \"location\": \"Alexandria\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify updated department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().location).to.eql(\"Alexandria\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create employee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 10000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"EmployeeId\", pm.response.json().id);",
+              "pm.test(\"Response contract\", function () { const x=pm.response.json(); pm.expect(x.department.id).to.eql(Number(pm.collectionVariables.get(\"DepartmentId\"))); pm.expect(x.salary).to.eql(10000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create second employee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Mona Routing {{RunId}}\", \"email\": \"mona-{{RunId}}@example.test\", \"salary\": 7000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"SecondEmployeeId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List employees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().some(x=>x.id===Number(pm.collectionVariables.get(\"EmployeeId\")))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get employee by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { const x=pm.response.json(); pm.expect(x.department.name).to.include(\"Engineering\"); pm.expect(x.id).to.eql(Number(pm.collectionVariables.get(\"EmployeeId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Department Include returns employees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().employees.map(x=>x.id)).to.include(Number(pm.collectionVariables.get(\"EmployeeId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List departments includes related records",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { const x=pm.response.json().find(x=>x.id===Number(pm.collectionVariables.get(\"DepartmentId\"))); pm.expect(x.employees.length).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nested department employees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}/employees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().length).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nested employee in department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"EmployeeId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong department membership",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{OtherDepartmentId}}/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees by department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/department/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().length).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Optional search without name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/search"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().some(x=>x.id===Number(pm.collectionVariables.get(\"EmployeeId\")))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Optional search with name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/search/ahmed"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().some(x=>x.id===Number(pm.collectionVariables.get(\"EmployeeId\")))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alphabetic route valid",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/name/Ahmed"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().some(x=>x.id===Number(pm.collectionVariables.get(\"EmployeeId\")))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alphabetic route rejects digits",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/name/Ahmed123"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integer constraint rejects text",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nested integer constraint rejects text",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/abc/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Decimal salary route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/salary/10000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { const a=pm.response.json(); pm.expect(a.some(x=>x.id===Number(pm.collectionVariables.get(\"EmployeeId\")))).to.be.true; pm.expect(a.every(x=>x.salary===10000)).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Decimal route rejects text",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/salary/not-a-number"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative salary route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/salary/-10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter by department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId={{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().length).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Combined filters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId={{DepartmentId}}&minSalary=9000&maxSalary=11000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { const a=pm.response.json(); pm.expect(a.length).to.eql(1); pm.expect(a[0].id).to.eql(Number(pm.collectionVariables.get(\"EmployeeId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty query filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salary ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId={{DepartmentId}}&sort=salaryAsc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().map(x=>x.salary)).to.eql([7000,10000]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salary descending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId={{DepartmentId}}&sort=salaryDesc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().map(x=>x.salary)).to.eql([10000,7000]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagination first page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId={{DepartmentId}}&sort=salaryAsc&pageNumber=1&pageSize=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().map(x=>x.salary)).to.eql([7000]); pm.expect(pm.response.headers.get(\"X-Total-Count\")).to.eql(\"2\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagination second page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId={{DepartmentId}}&sort=salaryAsc&pageNumber=2&pageSize=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().map(x=>x.salary)).to.eql([10000]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee list pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees?pageNumber=1&pageSize=1&sort=salaryDesc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().length).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees?pageNumber=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad sort",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees?sort=unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad salary range",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?minSalary=20000&maxSalary=10000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid query binding",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId=abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing department filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/filter?departmentId=2147483647"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid department foreign key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"invalid-{{RunId}}@example.test\", \"salary\": 10000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": 2147483647}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"invalid-email\", \"salary\": 10000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative salary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": -10, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zero salary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 0, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Excess decimal precision",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 12.345, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing employee name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 10000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing hire date",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 10000, \"hireDate\": null, \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 10000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid department name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/departments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"\", \"description\": \"Routing challenge test\", \"location\": \"Cairo\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing employee ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/2147483647"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing department ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/2147483647"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing nested department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/2147483647/employees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cannot delete occupied department",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update employee",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees/{{EmployeeId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 12000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify employee update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contract\", function () { pm.expect(pm.response.json().salary).to.eql(12000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing employee update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/employees/2147483647",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Ahmed Routing {{RunId}}\", \"email\": \"ahmed-{{RunId}}@example.test\", \"salary\": 10000, \"hireDate\": \"2026-01-15T00:00:00Z\", \"departmentId\": {{DepartmentId}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing department update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{BaseUrl}}/api/departments/2147483647",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Engineering {{RunId}}\", \"description\": \"Routing challenge test\", \"location\": \"Cairo\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete employee",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify deleted employee",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/{{EmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete second employee",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/{{SecondEmployeeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete empty department",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify deleted department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{DepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete second department",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/{{OtherDepartmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing employee delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/employees/2147483647"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing department delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{BaseUrl}}/api/departments/2147483647"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
